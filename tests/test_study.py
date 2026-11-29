@@ -201,10 +201,9 @@ def test_mirrored_logique_oracles_take_relative_phases(native, method):
 
     problem = ColoringProblem(vertices=(1, 2, 3), edges=((1, 2), (2, 3)), colors=3)
     instance = logique_instance(problem, method, "R3", executable=native)
-    if instance.mirrored is None:
-        # Bennett's schedule on an XAG uncomputes XOR nodes out of order.
-        assert method == "xag_bennett"
-        return
+    # Bennett's schedule on an XAG uncomputes XOR nodes in another order; the
+    # mirror is recognized up to swaps of commuting gates.
+    assert instance.mirrored is not None
     expanded, _ = expand_oracle(instance, "clean_tree")
     exact, _ = expand_oracle(instance, "clean_tree", relative_phase=False)
     assert ft_counts(expanded)["t_count"] < ft_counts(exact)["t_count"]

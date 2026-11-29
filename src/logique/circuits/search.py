@@ -34,8 +34,8 @@ class SearchInstance:
     ``clean`` lists qubits in |0> before and after every oracle call, which
     MCX decompositions and measurement-based uncomputation may rely on.
     ``mirrored`` is the instruction span of an oracle's compute block whose
-    exact inverse follows a kick-back gate or a phase flip, when the oracle has
-    that structure.
+    inverse, up to swaps of commuting gates, follows a kick-back gate or a
+    phase flip, when the oracle has that structure.
     """
 
     method: str
@@ -117,17 +117,26 @@ def _assemble(problem, regime, data, width, target, kick_back):
 def _mirror_span(circuit: QuantumCircuit) -> tuple[int, int] | None:
     """Span of a compute block that the circuit undoes exactly around one gate.
 
-    The circuit must read B, G, B^-1, where the middle gate G changes no wire
-    of B (an X gate with any controls whose target lies outside B, or a Z
-    gate), so that relative phases inside B commute with G and cancel.
+    The circuit must read B, G, U, where U is B^-1 up to swaps of commuting
+    gates (a synthesized oracle may undo independent parts of B in another
+    order) and the middle gate G changes no wire of B (an X gate with any
+    controls whose target lies outside B, or a Z gate), so that relative phases
+    inside B commute with G and cancel. U has the unitary and the gate counts
+    of B^-1, which the pricing puts in its place.
     """
+    from logique.benchmarks.scheduling import equal_up_to_commutation
+
     data = circuit.data
     if len(data) % 2 == 0:
         return None
     half = len(data) // 2
-    for first, last in zip(data[:half], reversed(data[half + 1 :])):
-        if first.qubits != last.qubits or first.operation != last.operation.inverse():
-            return None
+    block, undo = circuit.copy_empty_like(), circuit.copy_empty_like()
+    for inst in data[:half]:
+        block.append(inst.operation, inst.qubits, inst.clbits)
+    for inst in data[half + 1 :]:
+        undo.append(inst.operation, inst.qubits, inst.clbits)
+    if not equal_up_to_commutation(block.inverse(), undo):
+        return None
     middle = data[half]
     operation = middle.operation
     if operation.name == "z":

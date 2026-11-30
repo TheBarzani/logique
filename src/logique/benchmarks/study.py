@@ -34,6 +34,7 @@ REGIMES = ("R1", "R2", "R3")
 SCHEDULE_GATES = 200_000
 PRICING = ("static", "measurement")
 TARGETS = ("logical", "toffoli", "fault-tolerant", "routed")
+SIZE_SCRIPT = ("refactor", "rewrite", "resub", "fraig", "dc", "rewrite", "resub")
 # Encoder structure, multiplicative-complexity pass and native optimization of
 # each profile.
 PROFILES = {
@@ -55,6 +56,21 @@ PROFILES = {
         "tree": "timed",
         "mc_reduction": False,
         "optimization": "refactor",
+    },
+    # The AND-count script of the XAG optimizer, run before the bridge maps the
+    # network (the bridge's own refactoring is the script's first pass).
+    "optimized": {
+        "balanced": False,
+        "mc_reduction": False,
+        "optimization": "none",
+        "passes": list(SIZE_SCRIPT),
+    },
+    "balanced_rounds_optimized": {
+        "balanced": True,
+        "tree": "rounds",
+        "mc_reduction": False,
+        "optimization": "none",
+        "passes": list(SIZE_SCRIPT),
     },
 }
 DEFAULTS = {

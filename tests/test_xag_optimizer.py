@@ -76,6 +76,36 @@ def test_balancing_lowers_the_multiplicative_depth_of_a_chain(tmp_path):
     assert after["mult_depth"] < before["mult_depth"]
 
 
+def test_optimized_study_profile_runs_the_script(tmp_path):
+    import json
+    from pathlib import Path
+
+    from logique.benchmarks.study import SIZE_SCRIPT, run_study
+
+    graph = Path(__file__).resolve().parents[1] / "datasets/graphs/discovery/K3.col"
+
+    def study(profile):
+        run = run_study(
+            {
+                "inputs": [str(graph)],
+                "methods": ["xag"],
+                "regimes": ["R1"],
+                "optimization_profile": profile,
+                "targets": ["logical"],
+                "output": str(tmp_path / f"1130000000-{profile}"),
+            }
+        )
+        (case,) = json.loads((run / "run.json").read_text())["cases"]
+        assert case["validation"]["status"] == "exhaustive"
+        return case["structure"]
+
+    plain, optimized = study("refactor"), study("optimized")
+    assert optimized["passes"] == list(SIZE_SCRIPT)
+    assert optimized["optimizer_equivalent"] is True
+    # K3 has one unused code per vertex; cut rewriting shares the range checks.
+    assert optimized["AND"] < plain["AND"]
+
+
 def test_unknown_passes_are_rejected(tmp_path):
     encoding = encode_coloring(ColoringProblem((1, 2), ((1, 2),), 2))
     with pytest.raises(ValueError, match="unknown passes"):

@@ -7,7 +7,7 @@ import time
 from logique.coloring import ColoringEncoding
 from logique.benchmarks.provenance import environment
 from logique.circuits.records import records_to_qiskit
-from .native import METHODS, OPTIMIZATIONS, run_native
+from .native import METHODS, OPTIMIZATIONS, PASSES, run_native, run_optimizer
 from .tweedledum import (
     _network_records,
     _reduce_multiplicative_complexity,
@@ -28,19 +28,27 @@ def synthesize(
     timeout: float = 180,
     mc_reduction: bool = False,
     optimization: str = "refactor",
+    passes=None,
+    optimizer=None,
 ) -> SynthesisResult:
     """Synthesize a raw computation; oracle wrappers explicitly restore workspace.
 
     ``timeout`` bounds the native bridge call in seconds. ``mc_reduction``
     first rewrites the source with tweedledum's multiplicative-complexity
-    flow. ``optimization`` is the bridge's own pass: ``refactor`` refactors
-    the XAG for every method except ``aig_bennett``, and ``none`` maps the
-    network as read for every method.
+    flow. ``passes`` then applies XAG optimizer passes in the given order
+    (``native.PASSES``; ``optimizer`` names the executable), each result proved
+    equivalent to its input by SAT. ``optimization`` is the bridge's own pass:
+    ``refactor`` refactors the XAG for every method except ``aig_bennett``,
+    and ``none`` maps the network as read for every method.
     """
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
     if optimization not in OPTIMIZATIONS:
         raise ValueError(f"optimization must be one of {OPTIMIZATIONS}")
+    passes = list(passes) if passes else []
+    unknown = [name for name in passes if name not in PASSES]
+    if unknown:
+        raise ValueError(f"unknown passes {unknown}; choose from {PASSES}")
     if isinstance(source, ColoringEncoding):
         with tempfile.TemporaryDirectory(prefix="logique-coloring-") as directory:
             path = source.write_verilog(Path(directory) / "coloring.v")
@@ -55,6 +63,8 @@ def synthesize(
                 timeout=timeout,
                 mc_reduction=mc_reduction,
                 optimization=optimization,
+                passes=passes,
+                optimizer=optimizer,
             )
         result.metadata.update(
             source="coloring predicate",
@@ -87,6 +97,8 @@ def synthesize(
                 executable=executable,
                 timeout=timeout,
                 optimization=optimization,
+                passes=passes,
+                optimizer=optimizer,
             )
         result.metadata.update(
             source=str(Path(source).resolve()),
@@ -94,6 +106,34 @@ def synthesize(
             mc_reduction_seconds=reduction_seconds,
         )
         result.metadata["parameters"]["mc_reduction"] = True
+        return result
+    if passes:
+        start = time.perf_counter()
+        with tempfile.TemporaryDirectory(prefix="logique-passes-") as directory:
+            optimized = Path(directory) / "optimized.v"
+            report = run_optimizer(
+                source, optimized, passes, executable=optimizer, timeout=timeout
+            )
+            optimizer_seconds = time.perf_counter() - start
+            result = synthesize(
+                optimized,
+                method,
+                k=k,
+                outputs=outputs,
+                outer_cut=outer_cut,
+                inner_cut=inner_cut,
+                executable=executable,
+                timeout=timeout,
+                optimization=optimization,
+            )
+        result.metadata.update(
+            source=str(Path(source).resolve()),
+            source_sha256=hashlib.sha256(Path(source).read_bytes()).hexdigest(),
+            optimizer_seconds=optimizer_seconds,
+            optimizer_steps=report["steps"],
+            optimizer_equivalent=report["equivalent"],
+        )
+        result.metadata["parameters"]["passes"] = passes
         return result
     params = {"k": k} if method == "klut_bennett" else {}
     if method == "best_fit":

@@ -56,3 +56,17 @@ def native_executable(executable: str | Path | None = None) -> Path:
             "Native helper missing. Run logique native build --source external/native/boolean_synthesis; set LOGIQUE_NATIVE_EXECUTABLE to the resulting executable."
         )
     return Path(value).expanduser().resolve()
+
+
+def optimizer_executable(executable: str | Path | None = None) -> Path:
+    """Resolve the XAG optimizer from an argument, the environment, or PATH."""
+    value = (
+        executable
+        or os.environ.get("LOGIQUE_OPTIMIZER_EXECUTABLE")
+        or shutil.which("xag_optimizer")
+    )
+    if value is None or not Path(value).expanduser().is_file():
+        raise FileNotFoundError(
+            "XAG optimizer missing. Run logique native build --source external/native/xag_optimizer; set LOGIQUE_OPTIMIZER_EXECUTABLE to the resulting executable."
+        )
+    return Path(value).expanduser().resolve()

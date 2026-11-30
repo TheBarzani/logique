@@ -166,6 +166,7 @@ def logique_instance(
     tree: str = "input",
     mc_reduction: bool = False,
     optimization: str = "refactor",
+    passes=None,
     schedule: bool = False,
 ) -> SearchInstance:
     """Synthesize the regime's predicate and wrap it as a verified oracle.
@@ -176,7 +177,8 @@ def logique_instance(
     ``verification_assignments``; ``balanced``, ``tree``, ``mc_reduction`` and
     ``optimization`` select the encoder structure and the shape of its final
     conjunction, the multiplicative-complexity pass and the native bridge's
-    optimization. With ``schedule``, a kick-back oracle is reordered to a lower
+    optimization; ``passes`` lists XAG optimizer passes applied before the
+    bridge (``synthesis.native.PASSES``). With ``schedule``, a kick-back oracle is reordered to a lower
     T-depth with the same gates (``benchmarks.scheduling``): around its output
     gate when its second half undoes its first, otherwise as a whole. The new
     order is kept only when it prices shallower, and it is verified again;
@@ -204,12 +206,14 @@ def logique_instance(
             timeout=timeout,
             mc_reduction=mc_reduction,
             optimization=optimization,
+            passes=passes,
             **(parameters or {}),
         )
     # The synthesis stage includes the native bridge, a child process.
     timings.update(stage.record("synthesis"))
     timings["native_s"] = result.metadata.get("native_seconds")
     timings["mc_reduction_s"] = result.metadata.get("mc_reduction_seconds")
+    timings["optimizer_s"] = result.metadata.get("optimizer_seconds")
     with Stage() as verifying:
         assignments, coverage = verification_assignments(
             encoding, **(verification or {})
@@ -290,6 +294,12 @@ def logique_instance(
         )
     }
     structure.update(tree=tree, scheduled=scheduled)
+    if passes:
+        structure.update(
+            passes=list(passes),
+            optimizer_steps=result.metadata["optimizer_steps"],
+            optimizer_equivalent=result.metadata["optimizer_equivalent"],
+        )
     return SearchInstance(
         method=method,
         regime=regime,

@@ -207,6 +207,44 @@ def _letter(circuit: QuantumCircuit, inst) -> tuple:
     )
 
 
+def _commutation_signature(circuit: QuantumCircuit, instructions) -> dict:
+    """Each wire's sequence of commuting groups, as multisets of labelled gates.
+
+    Repeated identical gates are labelled by their occurrence, and a gate joins
+    the current group of a wire when it acts diagonally in that group's basis,
+    as in ``_dependencies``.
+    """
+    from collections import Counter
+
+    seen: Counter = Counter()
+    groups: dict[int, list] = {}
+    for inst in instructions:
+        letter = _letter(circuit, inst)
+        label = (letter, seen[letter])
+        seen[letter] += 1
+        for wire, kind in _wire_kinds(circuit, inst).items():
+            sequence = groups.setdefault(wire, [])
+            if sequence and kind is not None and sequence[-1][0] == kind:
+                sequence[-1][1][label] += 1
+            else:
+                sequence.append((kind, Counter([label])))
+    return groups
+
+
+def equal_up_to_commutation(first: QuantumCircuit, second: QuantumCircuit) -> bool:
+    """Whether two circuits are the same gates in orders that differ by commuting swaps.
+
+    Two gate sequences are equivalent under swaps of adjacent commuting gates
+    exactly when, on every wire, they pass through the same groups of mutually
+    commuting gates in the same order: each pair of gates that does not commute
+    meets on some wire in different groups, whose order fixes theirs. Equivalent
+    circuits have the same unitary and the same gate counts.
+    """
+    return first.num_qubits == second.num_qubits and _commutation_signature(
+        first, first.data
+    ) == _commutation_signature(second, second.data)
+
+
 def reschedule_mirrored(
     circuit: QuantumCircuit,
     middle: int,

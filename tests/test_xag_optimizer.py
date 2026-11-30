@@ -106,6 +106,20 @@ def test_optimized_study_profile_runs_the_script(tmp_path):
     assert optimized["AND"] < plain["AND"]
 
 
+def test_reference_check_proves_and_disproves(tmp_path):
+    # The same triangle with and without the unused-code check: the complete
+    # predicate is its own reference, and dropping the range checks is caught.
+    triangle = ColoringProblem((1, 2, 3), ((1, 2), (2, 3), (1, 3)), 3)
+    complete = encode_coloring(triangle).write_verilog(tmp_path / "complete.v")
+    padded = ColoringProblem((1, 2, 3), triangle.edges, 4)
+    edges_only = encode_coloring(padded).write_verilog(tmp_path / "edges.v")
+    same = run_optimizer(complete, tmp_path / "a.v", ["rewrite"], reference=complete)
+    assert same["reference_equivalent"] is True
+    different = run_optimizer(edges_only, tmp_path / "b.v", [], reference=complete)
+    assert different["reference_equivalent"] is False
+    assert "reference_equivalent" not in run_optimizer(complete, tmp_path / "c.v", [])
+
+
 def test_unknown_passes_are_rejected(tmp_path):
     encoding = encode_coloring(ColoringProblem((1, 2), ((1, 2),), 2))
     with pytest.raises(ValueError, match="unknown passes"):

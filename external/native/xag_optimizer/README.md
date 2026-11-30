@@ -17,6 +17,10 @@ export LOGIQUE_OPTIMIZER_EXECUTABLE="$PWD/external/native/xag_optimizer/build/xa
 One JSON request on stdin, `{"path": "in.v", "output": "out.v", "passes": [...]}`,
 returns the AND count, XOR count, logic depth and multiplicative depth after each
 pass, the SAT verdict and the time spent. A disproved equivalence is an error.
+An optional `"reference": "other.v"` (same inputs and outputs) also compares the
+result with that network by SAT and reports `reference_equivalent` (true, false,
+or null when the solver gives up) without raising; this proves a rewritten
+predicate equal to another, for example the triangle cover to the library's.
 
 | Pass | What it does |
 |---|---|

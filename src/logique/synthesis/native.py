@@ -85,12 +85,16 @@ def run_optimizer(
     *,
     executable=None,
     timeout: float = 600,
+    reference: str | Path | None = None,
 ) -> dict:
     """Apply XAG passes to structural Verilog and prove the result equivalent.
 
     The response lists the AND and XOR counts, logic depth and multiplicative
     depth after each pass; ``equivalent`` is the SAT verdict (``None`` when the
-    solver gave up), and a disproved equivalence is an error.
+    solver gave up), and a disproved equivalence is an error. With
+    ``reference``, the result is also compared by SAT with that network (same
+    inputs and outputs) and ``reference_equivalent`` reports the verdict
+    without raising, so a rewritten predicate can be proved against another.
     """
     passes = list(passes)
     unknown = [name for name in passes if name not in PASSES]
@@ -101,6 +105,8 @@ def run_optimizer(
         "output": str(Path(output).resolve()),
         "passes": passes,
     }
+    if reference is not None:
+        request["reference"] = str(Path(reference).resolve())
     proc = subprocess.run(
         [str(optimizer_executable(executable))],
         input=json.dumps(request),

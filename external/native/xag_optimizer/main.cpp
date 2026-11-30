@@ -246,6 +246,28 @@ int main() {
         const double check_seconds =
             std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
+        // Optionally, prove the result equivalent to a second network with the
+        // same interface (for example, a rewritten predicate against the
+        // library's). Unlike the check above, a difference is reported, not raised.
+        json reference_equivalent = nullptr;
+        double reference_seconds = 0.0;
+        if (request.contains("reference")) {
+            const auto reference_path = request.at("reference").get<std::string>();
+            xag_t reference;
+            if (lorina::read_verilog(reference_path, mt::verilog_reader(reference)) !=
+                lorina::return_code::success)
+                throw std::runtime_error("Verilog parse failed: " + reference_path);
+            if (reference.num_pis() != xag.num_pis() || reference.num_pos() != xag.num_pos())
+                throw std::runtime_error("The reference has a different interface");
+            const auto reference_start = std::chrono::steady_clock::now();
+            const auto r = mt::miter<xag_t>(reference, xag);
+            if (!r) throw std::runtime_error("Cannot build the reference miter");
+            const auto same = mt::equivalence_checking(*r);
+            if (same) reference_equivalent = *same;
+            reference_seconds =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - reference_start).count();
+        }
+
         std::ofstream os(output);
         if (!os) throw std::runtime_error("Cannot write " + output);
         if (source.num_pis() == 0) {
@@ -261,6 +283,10 @@ int main() {
         json result = {{"steps", steps},
                        {"equivalent", equivalent ? json(*equivalent) : json(nullptr)},
                        {"check_seconds", check_seconds}};
+        if (request.contains("reference")) {
+            result["reference_equivalent"] = reference_equivalent;
+            result["reference_seconds"] = reference_seconds;
+        }
         std::cout << result.dump() << '\n';
     } catch (std::exception const& error) {
         std::cerr << error.what() << '\n';

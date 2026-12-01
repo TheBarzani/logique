@@ -5,7 +5,7 @@ Logique compiles graph-coloring predicates and general Boolean functions into qu
 ## Navigation
 
 - `src/logique/`: maintained library. Follow the package boundaries in `docs/architecture.md`.
-- `experiments/tutorials/` and `experiments/studies/`: maintained notebooks; source outputs stay empty.
+- `experiments/tutorials/`, `experiments/coloring/` and `experiments/boolean/`: maintained notebooks; source outputs stay empty.
 - `configs/`: JSON experiment configurations; paths resolve relative to the config.
 - `datasets/`: source inputs. New generated outputs belong in ignored `dump/`.
 - Name every new top-level dump file or run folder `MMDDHHMMSS-descriptive-name`

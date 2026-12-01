@@ -12,11 +12,13 @@ def test_maintained_sources_are_unexecuted_and_parse():
     required = {
         "tutorials/graph_coloring.ipynb",
         "tutorials/boolean_workspace.ipynb",
-        "tutorials/illustrative_example_v2.ipynb",
-        "studies/boolean_visual_study.ipynb",
-        "studies/coloring_comparison.ipynb",
-        "studies/guarded_phase_oracle_two_ancillas.ipynb",
-        "studies/int2float_conditional_workspace.ipynb",
+        "tutorials/k3_illustrative_example.ipynb",
+        "boolean/epfl_visual_study.ipynb",
+        "coloring/saha_belletti_grover.ipynb",
+        "boolean/borrowed_inputs_phase_oracle.ipynb",
+        "boolean/int2float_conditional_workspace.ipynb",
+        "coloring/xag_shapes/xag_shapes.ipynb",
+        "coloring/logical_and_detector/logical_and_detector.ipynb",
     }
     assert required <= {
         path.relative_to(root / "experiments").as_posix() for path in notebooks

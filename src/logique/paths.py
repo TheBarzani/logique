@@ -34,6 +34,20 @@ def new_dump_directory(
             return path.resolve()
 
 
+def study_folder(description: str, *, root: str | Path = "dump") -> Path:
+    """Return the folder named by LOGIQUE_STUDY_RUN, created if needed, or a new dump.
+
+    Scripts that write several tables for one analysis notebook share one folder through
+    the variable, and the notebook reads the same variable.
+    """
+    named = os.environ.get("LOGIQUE_STUDY_RUN")
+    if named:
+        folder = Path(named)
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder.resolve()
+    return new_dump_directory(description, root=root)
+
+
 def cache_directory(cache: str | Path | None = None) -> Path:
     """Return the chosen cache without creating it or downloading anything."""
     value = cache if cache is not None else os.environ.get("LOGIQUE_CACHE")

@@ -164,7 +164,7 @@ def test_phase_notebook_smoke(native, tmp_path, monkeypatch):
     pytest.importorskip("nbclient")
     from logique.benchmarks.notebooks import execute_notebook
 
-    source = ROOT / "experiments/studies/coloring_phase_oracle_comparison.ipynb"
+    source = ROOT / "experiments/coloring/phase_oracle_methods.ipynb"
     original = source.read_bytes()
     notebook = nbformat.read(source, as_version=4)
     assert all(

@@ -49,5 +49,5 @@ jobs:
         run: |
           uv run --no-sync logique notebook run experiments/tutorials/graph_coloring.ipynb --offline
           uv run --no-sync logique notebook run experiments/tutorials/boolean_workspace.ipynb --offline
-          uv run --no-sync logique notebook run experiments/studies/coloring_comparison.ipynb --offline
-          uv run --no-sync logique notebook run experiments/studies/boolean_visual_study.ipynb --offline
+          uv run --no-sync logique notebook run experiments/coloring/saha_belletti_grover.ipynb --offline
+          uv run --no-sync logique notebook run experiments/boolean/epfl_visual_study.ipynb --offline

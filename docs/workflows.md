@@ -36,21 +36,24 @@ The same reader handles historical wide CSV and nested JSON comparison formats, 
 ```bash
 uv run --no-sync logique notebook run experiments/tutorials/graph_coloring.ipynb --offline
 uv run --no-sync logique notebook run experiments/tutorials/boolean_workspace.ipynb --offline
-uv run --no-sync logique notebook run experiments/revision/T3-cost-model/revision_walkthrough.ipynb --offline
-UV_PROJECT_ENVIRONMENT=.venv-replay uv run --no-sync logique notebook run experiments/tutorials/illustrative_example_v2.ipynb --offline
-uv run --no-sync logique notebook run experiments/studies/coloring_comparison.ipynb --offline
-uv run --no-sync logique notebook run experiments/studies/boolean_visual_study.ipynb --offline
-uv run --no-sync logique notebook run experiments/revision/T3-cost-model/mcx_decompositions.ipynb --offline
+uv run --no-sync logique notebook run experiments/coloring/k3_explicit_costs.ipynb --offline
+UV_PROJECT_ENVIRONMENT=.venv-replay uv run --no-sync logique notebook run experiments/tutorials/k3_illustrative_example.ipynb --offline
+uv run --no-sync logique notebook run experiments/coloring/saha_belletti_grover.ipynb --offline
+uv run --no-sync logique notebook run experiments/boolean/epfl_visual_study.ipynb --offline
+uv run --no-sync logique notebook run experiments/coloring/mcx_decompositions.ipynb --offline
 uv run --no-sync logique benchmark run --config configs/corrected_comparison.json
-LOGIQUE_STUDY_RUN=dump/MMDDHHMMSS-corrected-study uv run --no-sync logique notebook run experiments/revision/T4-corrected-comparison/corrected_comparison.ipynb --offline
-LOGIQUE_STUDY_RUN=dump/MMDDHHMMSS-corrected-study uv run --no-sync logique notebook run experiments/revision/T4-corrected-comparison/xag_belletti_equivalence.ipynb --offline
+LOGIQUE_STUDY_RUN=dump/MMDDHHMMSS-corrected-study uv run --no-sync logique notebook run experiments/coloring/corrected_comparison.ipynb --offline
+LOGIQUE_STUDY_RUN=dump/MMDDHHMMSS-corrected-study uv run --no-sync logique notebook run experiments/coloring/xag_belletti_equivalence.ipynb --offline
+uv run --no-sync logique notebook run experiments/coloring/logical_and_detector/logical_and_detector.ipynb --offline
 ```
+
+The XAG-shapes notebook reads tables written by the scripts beside it; the [coloring README](../experiments/coloring/README.md) lists the commands.
 
 The runner uses the invoking interpreter, a temporary kernel specification, and a fresh results directory. Use `--workspace /path/to/checkout` when launching elsewhere. The notebook source is never overwritten, including on execution failure. Offline execution blocks Python socket connections in the notebook kernel; this is a reproducibility check, not an operating-system network sandbox.
 
 For interactive use, select the research environment's kernel and launch from the repository root. Source cells call shared library functions; executed notebooks and figures belong in `dump/`.
 
-The [illustrative_example_v2](../experiments/tutorials/illustrative_example_v2.ipynb)
+The [K3 illustrative example](../experiments/tutorials/k3_illustrative_example.ipynb)
 builds K3 step by step, visualizes its graph, Boolean logic, quantum circuits,
 and probabilities, then compares all five methods with the archived paper row.
 It defines the variants and historical metrics in the notebook and exports the

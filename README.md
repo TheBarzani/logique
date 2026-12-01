@@ -11,12 +11,13 @@ The original VCGC version is preserved on the [`legacy/vcgc` branch](https://git
 | Task | Entry point |
 | --- | --- |
 | Understand graph coloring | [Graph-coloring tutorial](experiments/tutorials/graph_coloring.ipynb) |
-| Rebuild the paper's K3 example | [Illustrative example](experiments/tutorials/illustrative_example_v2.ipynb) |
+| Rebuild the paper's K3 example | [K3 illustrative example](experiments/tutorials/k3_illustrative_example.ipynb) |
 | Explore Boolean synthesis and workspace | [Boolean workspace tutorial](experiments/tutorials/boolean_workspace.ipynb) |
-| Compare synthesis representations | [Boolean visual study](experiments/studies/boolean_visual_study.ipynb) |
-| Compare full coloring Grover circuits | [Coloring comparison](experiments/studies/coloring_comparison.ipynb) |
-| Compare complete phase-flip oracles | [Coloring phase-oracle comparison](experiments/studies/coloring_phase_oracle_comparison.ipynb) |
-| Inspect verified workspace reuse | [Two borrowed inputs](experiments/studies/guarded_phase_oracle_two_ancillas.ipynb) and [int2float workspace](experiments/studies/int2float_conditional_workspace.ipynb) |
+| Compare synthesis representations | [EPFL visual study](experiments/boolean/epfl_visual_study.ipynb) |
+| Follow the corrected coloring studies | [Graph-coloring oracle studies](experiments/coloring/README.md): cost model, corrected comparison, XAG shapes, logical-AND detector |
+| Compare full coloring Grover circuits | [Saha–Belletti Grover circuits](experiments/coloring/saha_belletti_grover.ipynb) |
+| Compare complete phase-flip oracles | [Phase-oracle methods](experiments/coloring/phase_oracle_methods.ipynb) |
+| Inspect verified workspace reuse | [Two borrowed inputs](experiments/boolean/borrowed_inputs_phase_oracle.ipynb) and [int2float workspace](experiments/boolean/int2float_conditional_workspace.ipynb) |
 | Reproduce historical paper results | [Manuscript reproduction guide](experiments/manuscript/README.md) |
 | Repeat an experiment | [Workflow guide](docs/workflows.md) and [configurations](configs/README.md) |
 | Change the library | [Architecture](docs/architecture.md) and [development guide](docs/development.md) |
@@ -100,7 +101,7 @@ uv run --no-sync python tools/patch_qiskit_depth.py
 uv run --no-sync python tools/generate_paper_benchmarks.py --graphs K3
 ```
 
-The first command patches the active Qiskit 2.1.1 installation to support the manuscript's analytical MCX-depth estimate and preserves a source backup under `dump/`. Omit `--graphs K3` to run all nine graphs. The [K3 walkthrough](experiments/tutorials/illustrative_example_v2.ipynb) compares the historical Hadamard reflection with the reflection about the actual preparation. The reproduction guide covers the archived implementation, figure validation, metric definitions, and remaining evidence gaps.
+The first command patches the active Qiskit 2.1.1 installation to support the manuscript's analytical MCX-depth estimate and preserves a source backup under `dump/`. Omit `--graphs K3` to run all nine graphs. The [K3 walkthrough](experiments/tutorials/k3_illustrative_example.ipynb) compares the historical Hadamard reflection with the reflection about the actual preparation. The reproduction guide covers the archived implementation, figure validation, metric definitions, and remaining evidence gaps.
 
 Historical replay preserves the original edge-only predicate, preparation, diffusion, baseline indexing, and measurement choices. Matching those results establishes reproducibility of that evaluation. Current phase-oracle studies use complete coloring predicates and measure oracle-only costs, so their resource tables describe a different experiment.
 
@@ -109,7 +110,7 @@ Historical replay preserves the original edge-only predicate, preparation, diffu
 | Folder | Contents |
 | --- | --- |
 | `src/logique/` | Maintained Python library |
-| `experiments/tutorials/`, `experiments/studies/` | Tutorials and research notebooks |
+| `experiments/tutorials/`, `experiments/coloring/`, `experiments/boolean/` | Tutorials, graph-coloring studies, and Boolean-function studies |
 | `experiments/manuscript/` | Archived paper material, provenance, and reproduction reports |
 | `configs/` | Reproducible experiment settings |
 | `datasets/` | Source inputs |

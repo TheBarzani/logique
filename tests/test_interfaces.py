@@ -7,7 +7,12 @@ import subprocess
 import sys
 import pytest
 from logique.cli.main import main
-from logique.paths import native_executable, dump_directory_name, new_dump_directory
+from logique.paths import (
+    native_executable,
+    dump_directory_name,
+    new_dump_directory,
+    study_folder,
+)
 from logique.benchmarks.runner import load_config, new_run_directory
 
 
@@ -119,3 +124,15 @@ def test_every_maintained_config_loads(config):
         from logique.benchmarks.study import study_settings
 
         study_settings({k: v for k, v in loaded.items() if k != "kind"})
+
+
+def test_study_folder_prefers_the_named_run(tmp_path, monkeypatch):
+    named = tmp_path / "named" / "run"
+    monkeypatch.setenv("LOGIQUE_STUDY_RUN", str(named))
+    assert study_folder("study", root=tmp_path / "dump") == named.resolve()
+    assert named.is_dir() and not (tmp_path / "dump").exists()
+    monkeypatch.delenv("LOGIQUE_STUDY_RUN")
+    fresh = study_folder("study", root=tmp_path / "dump")
+    assert fresh.parent == (tmp_path / "dump").resolve() and fresh.name.endswith(
+        "-study"
+    )
